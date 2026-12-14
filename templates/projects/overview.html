@@ -3,8 +3,30 @@
 <h1>{{ project.name }}</h1>
 <p>{{ project.description }}</p>
 <ul>
-  <li><a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">Gereksinimler</a></li>
-  <li><a href="{{ url_for('testcases.list_testcases', pid=project.id) }}">Test case'ler</a></li>
-  <li><a href="{{ url_for('sprints.list_sprints', pid=project.id) }}">Sprintler</a></li>
+  <li><a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">Requirements</a></li>
+  <li><a href="{{ url_for('testcases.list_testcases', pid=project.id) }}">Test cases</a></li>
+  <li><a href="{{ url_for('sprints.list_sprints', pid=project.id) }}">Sprints</a></li>
 </ul>
+
+<h2>Epics</h2>
+<table>
+  <tr><th>Title</th><th>Description</th><th>Priority</th></tr>
+  {% for e in epics %}
+    <tr><td><b>{{ e.title }}</b></td><td>{{ e.description }}</td><td>{{ e.priority }}</td></tr>
+  {% else %}
+    <tr><td colspan="3">No epics yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h3>New epic</h3>
+<form method="post" action="{{ url_for('projects.create_epic', pid=project.id) }}">
+  <input name="title" placeholder="Epic title" required>
+  <input name="description" placeholder="Short description">
+  <select name="priority">
+    <option value="high">High</option>
+    <option value="medium" selected>Medium</option>
+    <option value="low">Low</option>
+  </select>
+  <button>Add</button>
+</form>
 {% endblock %}
