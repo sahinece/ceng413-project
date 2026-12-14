@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New Test Case</h1>
+<p>Project: {{ project.name }}</p>
+
+<form method="post" action="{{ url_for('testcases.create_testcase', pid=project.id) }}">
+  <p><label>Title<br><input name="title" required></label></p>
+  <p><label>Description<br><textarea name="description"></textarea></label></p>
+
+  <h2>Steps</h2>
+  <table>
+    <tr><th>#</th><th>Action</th><th>Expected result</th></tr>
+    {% for n in step_rows %}
+    <tr>
+      <td>{{ n }}</td>
+      <td><input name="action"></td>
+      <td><input name="expected"></td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Linked requirements</h2>
+  {% for req in requirements %}
+    <label><input type="checkbox" name="requirement_ids" value="{{ req.id }}"> {{ req.code }} {{ req.title }}</label><br>
+  {% else %}
+    <p>No requirements yet.</p>
+  {% endfor %}
+
+  <p><button type="submit">Save</button></p>
+</form>
+{% endblock %}
