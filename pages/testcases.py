@@ -1,9 +1,11 @@
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from models import Project, Requirement, Sprint, StepResult, TestCase, TestRun, TestStep, db
-from status import latest_test_status
+from status import calc_test_status, latest_test_status
 
 bp = Blueprint("testcases", __name__)
+
+RESULTS = ("not_run", "passed", "failed", "blocked")
 
 
 def get_testcase(pid, tid):
@@ -11,6 +13,17 @@ def get_testcase(pid, tid):
     if tc.project_id != pid:
         abort(404)
     return tc
+
+
+def run_status(run):
+    return calc_test_status([r.result for r in run.results])
+
+
+def parse_order(value, default):
+    try:
+        return int(value)
+    except ValueError:
+        return default
 
 
 @bp.get("/p/<int:pid>/tests")
@@ -62,16 +75,15 @@ def create_testcase(pid):
 def detail_testcase(pid, tid):
     project = db.get_or_404(Project, pid)
     tc = get_testcase(pid, tid)
+    sprint_names = {s.id: s.name for s in Sprint.query.filter_by(project_id=pid)}
     return render_template(
-        "testcases/detail.html", project=project, tc=tc, status=latest_test_status(tc)
+        "testcases/detail.html",
+        project=project,
+        tc=tc,
+        status=latest_test_status(tc),
+        sprint_names=sprint_names,
+        run_status=run_status,
     )
-
-
-def parse_order(value, default):
-    try:
-        return int(value)
-    except ValueError:
-        return default
 
 
 @bp.get("/p/<int:pid>/tests/<int:tid>/edit")
@@ -127,9 +139,6 @@ def copy_testcase(pid, tid):
     db.session.add(new_tc)
     db.session.commit()
     return redirect(url_for("testcases.detail_testcase", pid=pid, tid=new_tc.id))
-
-
-RESULTS = ("not_run", "passed", "failed", "blocked")
 
 
 @bp.get("/p/<int:pid>/tests/<int:tid>/run")

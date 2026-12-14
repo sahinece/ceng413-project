@@ -32,4 +32,23 @@
 {% else %}
 <p>No linked requirements.</p>
 {% endif %}
+
+<h2>Run history</h2>
+{% if tc.runs %}
+<table>
+  <tr><th>Run</th><th>Date (UTC)</th><th>Executed by</th><th>Sprint</th><th>Result</th><th>Note</th></tr>
+  {% for run in tc.runs %}
+  <tr>
+    <td>#{{ run.id }}</td>
+    <td>{{ run.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+    <td>{{ run.executed_by or "-" }}</td>
+    <td>{{ sprint_names.get(run.sprint_id, "-") }}</td>
+    <td>{{ run_status(run)|replace("_", " ") }}</td>
+    <td>{{ run.note or "-" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>This test has not been run yet.</p>
+{% endif %}
 {% endblock %}
