@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('testcases.detail_testcase', pid=project.id, tid=tc.id) }}">← {{ tc.code }}</a></p>
+<h1>Edit Test Case</h1>
+
+<form method="post">
+  <p><label>Title<br><input name="title" value="{{ tc.title }}" required></label></p>
+  <p><label>Description<br><textarea name="description">{{ tc.description }}</textarea></label></p>
+
+  <h2>Steps</h2>
+  <p>Change the order numbers to reorder steps. Use the empty rows to add new steps.</p>
+  <table>
+    <tr><th>Order</th><th>Action</th><th>Expected result</th><th>Delete</th></tr>
+    {% for step in tc.steps %}
+    <tr>
+      <td><input name="order" type="number" value="{{ step.position }}" style="width: 4em"></td>
+      <td><input name="action" value="{{ step.action }}"></td>
+      <td><input name="expected" value="{{ step.expected }}"></td>
+      <td><input type="checkbox" name="delete" value="{{ loop.index0 }}"></td>
+    </tr>
+    {% endfor %}
+    {% for n in range(empty_rows) %}
+    <tr>
+      <td><input name="order" type="number" style="width: 4em"></td>
+      <td><input name="action"></td>
+      <td><input name="expected"></td>
+      <td></td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Linked requirements</h2>
+  {% for req in requirements %}
+    <label><input type="checkbox" name="requirement_ids" value="{{ req.id }}" {% if req in tc.requirements %}checked{% endif %}> {{ req.code }} {{ req.title }}</label><br>
+  {% else %}
+    <p>No requirements yet.</p>
+  {% endfor %}
+
+  <p><button type="submit">Save changes</button></p>
+</form>
+{% endblock %}

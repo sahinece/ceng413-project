@@ -65,3 +65,53 @@ def detail_testcase(pid, tid):
     return render_template(
         "testcases/detail.html", project=project, tc=tc, status=latest_test_status(tc)
     )
+
+
+def parse_order(value, default):
+    try:
+        return int(value)
+    except ValueError:
+        return default
+
+
+@bp.get("/p/<int:pid>/tests/<int:tid>/edit")
+def edit_testcase(pid, tid):
+    project = db.get_or_404(Project, pid)
+    tc = get_testcase(pid, tid)
+    requirements = Requirement.query.filter_by(project_id=pid).order_by(Requirement.id).all()
+    return render_template(
+        "testcases/edit.html", project=project, tc=tc, requirements=requirements, empty_rows=3
+    )
+
+
+@bp.post("/p/<int:pid>/tests/<int:tid>/edit")
+def update_testcase(pid, tid):
+    tc = get_testcase(pid, tid)
+    title = request.form.get("title", "").strip()
+    if not title:
+        return redirect(url_for("testcases.edit_testcase", pid=pid, tid=tid))
+    tc.title = title
+    tc.description = request.form.get("description", "").strip()
+
+    orders = request.form.getlist("order")
+    actions = request.form.getlist("action")
+    expecteds = request.form.getlist("expected")
+    deleted = set(request.form.getlist("delete", type=int))
+
+    rows = []
+    for i, (order, action, expected) in enumerate(zip(orders, actions, expecteds)):
+        if action.strip() and i not in deleted:
+            rows.append((parse_order(order, 1000 + i), i, action.strip(), expected.strip()))
+    rows.sort()
+
+    tc.steps.clear()
+    for position, (_, _, action, expected) in enumerate(rows, start=1):
+        tc.steps.append(TestStep(position=position, action=action, expected=expected))
+
+    req_ids = request.form.getlist("requirement_ids", type=int)
+    tc.requirements = Requirement.query.filter(
+        Requirement.project_id == pid, Requirement.id.in_(req_ids)
+    ).all()
+
+    db.session.commit()
+    return redirect(url_for("testcases.detail_testcase", pid=pid, tid=tid))
