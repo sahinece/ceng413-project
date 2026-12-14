@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Projeler</h1>
+<ul>
+  {% for p in projects %}
+    <li><a href="{{ url_for('projects.overview', pid=p.id) }}"><b>{{ p.name }}</b></a> — {{ p.description }}</li>
+  {% else %}
+    <li>Henüz proje yok.</li>
+  {% endfor %}
+</ul>
+
+<h2>Yeni proje</h2>
+<form method="post" action="/projects">
+  <input name="name" placeholder="Proje adı" required>
+  <input name="description" placeholder="Açıklama">
+  <button>Oluştur</button>
+</form>
+{% endblock %}

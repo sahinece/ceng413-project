@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ project.name }}</h1>
+<p>{{ project.description }}</p>
+<ul>
+  <li><a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">Gereksinimler</a></li>
+  <li><a href="{{ url_for('testcases.list_testcases', pid=project.id) }}">Test case'ler</a></li>
+  <li><a href="{{ url_for('sprints.list_sprints', pid=project.id) }}">Sprintler</a></li>
+</ul>
+{% endblock %}
