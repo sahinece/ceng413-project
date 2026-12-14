@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
-from models import Project, Requirement, TestCase, TestStep, db
+from models import Project, Requirement, Sprint, StepResult, TestCase, TestRun, TestStep, db
 from status import latest_test_status
 
 bp = Blueprint("testcases", __name__)
@@ -127,3 +127,49 @@ def copy_testcase(pid, tid):
     db.session.add(new_tc)
     db.session.commit()
     return redirect(url_for("testcases.detail_testcase", pid=pid, tid=new_tc.id))
+
+
+RESULTS = ("not_run", "passed", "failed", "blocked")
+
+
+@bp.get("/p/<int:pid>/tests/<int:tid>/run")
+def run_testcase(pid, tid):
+    project = db.get_or_404(Project, pid)
+    tc = get_testcase(pid, tid)
+    sprints = Sprint.query.filter_by(project_id=pid).order_by(Sprint.id).all()
+    return render_template(
+        "testcases/run.html", project=project, tc=tc, sprints=sprints, results=RESULTS
+    )
+
+
+@bp.post("/p/<int:pid>/tests/<int:tid>/run")
+def save_run(pid, tid):
+    tc = get_testcase(pid, tid)
+
+    sprint_id = request.form.get("sprint_id", type=int)
+    if sprint_id and not Sprint.query.filter_by(id=sprint_id, project_id=pid).first():
+        sprint_id = None
+
+    run = TestRun(
+        test_case_id=tc.id,
+        sprint_id=sprint_id,
+        executed_by=request.form.get("executed_by", "").strip()[:50],
+        note=request.form.get("note", "").strip(),
+    )
+    for step in tc.steps:
+        result = request.form.get(f"result_{step.id}", "not_run")
+        if result not in RESULTS:
+            result = "not_run"
+        run.results.append(
+            StepResult(
+                position=step.position,
+                action=step.action,
+                expected=step.expected,
+                result=result,
+                actual=request.form.get(f"actual_{step.id}", "").strip(),
+            )
+        )
+
+    db.session.add(run)
+    db.session.commit()
+    return redirect(url_for("testcases.detail_testcase", pid=pid, tid=tid))

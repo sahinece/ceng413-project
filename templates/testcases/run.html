@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('testcases.detail_testcase', pid=project.id, tid=tc.id) }}">← {{ tc.code }}</a></p>
+<h1>Run {{ tc.code }}: {{ tc.title }}</h1>
+
+{% if tc.steps %}
+<form method="post">
+  <p><label>Executed by<br><input name="executed_by" maxlength="50"></label></p>
+  <p><label>Sprint<br>
+    <select name="sprint_id">
+      <option value="">No sprint</option>
+      {% for sprint in sprints %}
+      <option value="{{ sprint.id }}">{{ sprint.name }}</option>
+      {% endfor %}
+    </select>
+  </label></p>
+
+  <table>
+    <tr><th>#</th><th>Action</th><th>Expected result</th><th>Result</th><th>Actual result</th></tr>
+    {% for step in tc.steps %}
+    <tr>
+      <td>{{ step.position }}</td>
+      <td>{{ step.action }}</td>
+      <td>{{ step.expected }}</td>
+      <td>
+        <select name="result_{{ step.id }}">
+          {% for r in results %}
+          <option value="{{ r }}">{{ r|replace("_", " ") }}</option>
+          {% endfor %}
+        </select>
+      </td>
+      <td><input name="actual_{{ step.id }}"></td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <p><label>Note<br><textarea name="note"></textarea></label></p>
+  <p><button type="submit">Save run</button></p>
+</form>
+{% else %}
+<p>This test case has no steps yet. Add steps before running it.</p>
+{% endif %}
+{% endblock %}
