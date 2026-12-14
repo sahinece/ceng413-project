@@ -3,6 +3,9 @@
 <p><a href="{{ url_for('testcases.list_testcases', pid=project.id) }}">← Test cases</a></p>
 <h1>{{ tc.code }}: {{ tc.title }}</h1>
 <p><a href="{{ url_for('testcases.edit_testcase', pid=project.id, tid=tc.id) }}">Edit</a></p>
+<form method="post" action="{{ url_for('testcases.copy_testcase', pid=project.id, tid=tc.id) }}">
+  <button type="submit">Copy test case</button>
+</form>
 <p>Status: {{ status|replace("_", " ") }}</p>
 {% if tc.description %}<p>{{ tc.description }}</p>{% endif %}
 

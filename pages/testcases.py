@@ -115,3 +115,15 @@ def update_testcase(pid, tid):
 
     db.session.commit()
     return redirect(url_for("testcases.detail_testcase", pid=pid, tid=tid))
+
+
+@bp.post("/p/<int:pid>/tests/<int:tid>/copy")
+def copy_testcase(pid, tid):
+    tc = get_testcase(pid, tid)
+    new_tc = TestCase(project_id=pid, title=f"Copy of {tc.title}"[:200], description=tc.description)
+    for step in tc.steps:
+        new_tc.steps.append(TestStep(position=step.position, action=step.action, expected=step.expected))
+    new_tc.requirements = list(tc.requirements)
+    db.session.add(new_tc)
+    db.session.commit()
+    return redirect(url_for("testcases.detail_testcase", pid=pid, tid=new_tc.id))
