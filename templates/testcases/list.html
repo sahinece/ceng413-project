@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('projects.overview', pid=project.id) }}">← {{ project.name }}</a></p>
+<h1>Test Cases</h1>
+<p><a href="{{ url_for('testcases.new_testcase', pid=project.id) }}">+ New test case</a></p>
+
+{% if testcases %}
+<table>
+  <tr><th>ID</th><th>Title</th><th>Steps</th><th>Requirements</th><th>Status</th></tr>
+  {% for tc in testcases %}
+  <tr>
+    <td>{{ tc.code }}</td>
+    <td><a href="{{ url_for('testcases.detail_testcase', pid=project.id, tid=tc.id) }}">{{ tc.title }}</a></td>
+    <td>{{ tc.steps|length }}</td>
+    <td>{% for req in tc.requirements %}{{ req.code }} {% else %}-{% endfor %}</td>
+    <td>{{ status_of(tc)|replace("_", " ") }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No test cases yet.</p>
+{% endif %}
+{% endblock %}

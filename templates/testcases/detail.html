@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('testcases.list_testcases', pid=project.id) }}">← Test cases</a></p>
+<h1>{{ tc.code }}: {{ tc.title }}</h1>
+<p>Status: {{ status|replace("_", " ") }}</p>
+{% if tc.description %}<p>{{ tc.description }}</p>{% endif %}
+
+<h2>Steps</h2>
+{% if tc.steps %}
+<table>
+  <tr><th>#</th><th>Action</th><th>Expected result</th></tr>
+  {% for step in tc.steps %}
+  <tr><td>{{ step.position }}</td><td>{{ step.action }}</td><td>{{ step.expected }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No steps yet.</p>
+{% endif %}
+
+<h2>Linked requirements</h2>
+{% if tc.requirements %}
+<ul>
+  {% for req in tc.requirements %}
+  <li>{{ req.code }}: {{ req.title }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No linked requirements.</p>
+{% endif %}
+{% endblock %}

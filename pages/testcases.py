@@ -1,13 +1,25 @@
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from models import Project, Requirement, TestCase, TestStep, db
+from status import latest_test_status
 
 bp = Blueprint("testcases", __name__)
 
 
+def get_testcase(pid, tid):
+    tc = db.get_or_404(TestCase, tid)
+    if tc.project_id != pid:
+        abort(404)
+    return tc
+
+
 @bp.get("/p/<int:pid>/tests")
 def list_testcases(pid):
-    return "Test cases: coming soon"
+    project = db.get_or_404(Project, pid)
+    testcases = TestCase.query.filter_by(project_id=pid).order_by(TestCase.id).all()
+    return render_template(
+        "testcases/list.html", project=project, testcases=testcases, status_of=latest_test_status
+    )
 
 
 @bp.get("/p/<int:pid>/tests/new")
@@ -43,4 +55,13 @@ def create_testcase(pid):
 
     db.session.add(tc)
     db.session.commit()
-    return redirect(url_for("testcases.list_testcases", pid=pid))
+    return redirect(url_for("testcases.detail_testcase", pid=pid, tid=tc.id))
+
+
+@bp.get("/p/<int:pid>/tests/<int:tid>")
+def detail_testcase(pid, tid):
+    project = db.get_or_404(Project, pid)
+    tc = get_testcase(pid, tid)
+    return render_template(
+        "testcases/detail.html", project=project, tc=tc, status=latest_test_status(tc)
+    )
