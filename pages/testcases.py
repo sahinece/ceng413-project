@@ -1,6 +1,15 @@
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
-from models import Project, Requirement, Sprint, StepResult, TestCase, TestRun, TestStep, db
+from models import (
+    Project,
+    Requirement,
+    Sprint,
+    StepResult,
+    TestCase,
+    TestRun,
+    TestStep,
+    db,
+)
 from status import calc_test_status, latest_test_status
 
 bp = Blueprint("testcases", __name__)

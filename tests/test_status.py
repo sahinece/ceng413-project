@@ -1,6 +1,11 @@
 from types import SimpleNamespace
 
-from status import calc_requirement_status, calc_test_status, latest_test_status, requirement_status
+from status import (
+    calc_requirement_status,
+    calc_test_status,
+    latest_test_status,
+    requirement_status,
+)
 
 
 def test_any_failed_step_means_failed():

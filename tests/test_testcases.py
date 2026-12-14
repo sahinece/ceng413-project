@@ -2,10 +2,10 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
 
-import pytest  # noqa: E402
+import pytest
 
-from app import app  # noqa: E402
-from models import TestCase, db  # noqa: E402
+from app import app
+from models import TestCase, db
 
 
 @pytest.fixture()
