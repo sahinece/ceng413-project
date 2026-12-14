@@ -14,3 +14,16 @@ def calc_requirement_status(test_statuses: list[str]) -> str:
     if all(s == "passed" for s in test_statuses):
         return "verified"
     return "waiting"
+
+
+def latest_test_status(test_case) -> str:
+    if not test_case.runs:
+        return "not_run"
+    return calc_test_status([r.result for r in test_case.runs[0].results])
+
+
+def requirement_status(requirement) -> str:
+    return calc_requirement_status(
+        [latest_test_status(tc) for tc in requirement.test_cases]
+    )
+    
