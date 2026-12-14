@@ -38,3 +38,22 @@ def create_epic(pid):
         db.session.add(Epic(project_id=pid, title=title, description=description, priority=priority))
         db.session.commit()
     return redirect(url_for("projects.overview", pid=pid))
+
+
+@bp.post("/p/<int:pid>/edit")
+def edit_project(pid):
+    project = db.get_or_404(Project, pid)
+    name = request.form.get("name", "").strip()
+    if name:
+        project.name = name
+        project.description = request.form.get("description", "").strip()
+        db.session.commit()
+    return redirect(url_for("projects.overview", pid=pid))
+
+
+@bp.post("/p/<int:pid>/archive")
+def toggle_archive(pid):
+    project = db.get_or_404(Project, pid)
+    project.archived = not project.archived
+    db.session.commit()
+    return redirect(url_for("projects.overview", pid=pid))

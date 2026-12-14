@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ project.name }}</h1>
+<h1>{{ project.name }}{% if project.archived %} (archived){% endif %}</h1>
 <p>{{ project.description }}</p>
 <ul>
   <li><a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">Requirements</a></li>
@@ -28,5 +28,16 @@
     <option value="low">Low</option>
   </select>
   <button>Add</button>
+</form>
+
+<h2>Project settings</h2>
+<form method="post" action="{{ url_for('projects.edit_project', pid=project.id) }}">
+  <input name="name" value="{{ project.name }}" required>
+  <input name="description" value="{{ project.description }}" placeholder="Description">
+  <button>Save</button>
+</form>
+
+<form method="post" action="{{ url_for('projects.toggle_archive', pid=project.id) }}">
+  <button>{% if project.archived %}Restore project{% else %}Archive project{% endif %}</button>
 </form>
 {% endblock %}
