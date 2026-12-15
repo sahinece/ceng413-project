@@ -8,7 +8,10 @@ RUN python -m venv /opt/venv \
 
 # 2. aşama: sadece çalışması için gerekenler
 FROM python:3.12-slim
-RUN python -m pip uninstall -y pip
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y pip
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
 COPY *.py ./
