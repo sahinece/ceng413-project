@@ -2,6 +2,7 @@ import os
 
 from flask import Flask
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from models import db
 from pages.projects import bp as projects_bp
@@ -45,5 +46,5 @@ def readyz():
     try:
         db.session.execute(text("SELECT 1"))
         return "ready"
-    except Exception:
+    except SQLAlchemyError:
         return "database not ready", 503

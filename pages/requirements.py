@@ -1,12 +1,3 @@
-from flask import Blueprint, redirect, render_template, request, url_for
-
-from models import Epic, Project, Requirement, db
-from status import requirement_status
-
-bp = Blueprint("requirements", __name__)
-
-PRIORITIES = ("high", "medium", "low")
-
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from models import Epic, Project, Requirement, db
