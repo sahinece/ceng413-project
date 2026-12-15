@@ -1,6 +1,7 @@
 import os
 
 from flask import Flask
+from sqlalchemy import text
 
 from models import db
 from pages.projects import bp as projects_bp
@@ -36,3 +37,13 @@ with app.app_context():
 @app.get("/healthz")
 def healthz():
     return "ok"
+
+
+
+@app.get("/readyz")
+def readyz():
+    try:
+        db.session.execute(text("SELECT 1"))
+        return "ready"
+    except Exception:
+        return "database not ready", 503
