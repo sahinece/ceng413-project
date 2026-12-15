@@ -1,0 +1,22 @@
+<p><b>{{ done }} / {{ total }}</b> requirements verified</p>
+<table border="1" cellpadding="8">
+  <tr>
+    {% for name, reqs in columns.items() %}<th>{{ name }} ({{ reqs|length }})</th>{% endfor %}
+  </tr>
+  <tr>
+    {% for name, reqs in columns.items() %}
+      <td valign="top">
+        {% for r in reqs %}
+          <p>
+            <a href="{{ url_for('requirements.requirement_detail', pid=project.id, rid=r.id) }}">{{ r.code }}</a> {{ r.title }}
+          </p>
+          <form method="post" action="{{ url_for('sprints.remove_requirement', pid=project.id, sid=sprint.id, rid=r.id) }}">
+            <button>Remove</button>
+          </form>
+        {% else %}
+          <p>—</p>
+        {% endfor %}
+      </td>
+    {% endfor %}
+  </tr>
+</table>

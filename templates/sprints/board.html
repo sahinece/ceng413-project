@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('sprints.list_sprints', pid=project.id) }}">← Sprints</a></p>
+<h1>{{ sprint.name }} ({{ sprint.state }})</h1>
+<p>{{ sprint.goal }}</p>
+<p>{{ sprint.start_date }}{% if sprint.end_date %} → {{ sprint.end_date }}{% endif %}</p>
+
+<form method="post" action="{{ url_for('sprints.change_state', pid=project.id, sid=sprint.id) }}">
+  {% for st in next_states %}
+    <button name="state" value="{{ st }}">Move to {{ st }}</button>
+  {% endfor %}
+</form>
+
+<h2>Board</h2>
+<div id="board">
+  {% include "sprints/_board.html" %}
+</div>
+
+<h2>Add a requirement to this sprint</h2>
+{% if others %}
+<form method="post" action="{{ url_for('sprints.add_requirement', pid=project.id, sid=sprint.id) }}">
+  <select name="requirement_id">
+    {% for r in others %}<option value="{{ r.id }}">{{ r.code }} {{ r.title }}</option>{% endfor %}
+  </select>
+  <button>Add</button>
+</form>
+{% else %}
+<p>All requirements of the project are already in this sprint.</p>
+{% endif %}
+
+<script>
+  // FR-23: refresh the board every 5 seconds, without reloading the page
+  setInterval(async () => {
+    const res = await fetch("{{ url_for('sprints.board_fragment', pid=project.id, sid=sprint.id) }}");
+    if (res.ok) {
+      document.getElementById("board").innerHTML = await res.text();
+    }
+  }, 5000);
+</script>
+{% endblock %}
