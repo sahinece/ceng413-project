@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('projects.overview', pid=project.id) }}">← {{ project.name }}</a></p>
+<h1>Requirements</h1>
+
+<form method="get">
+  <input name="q" value="{{ filters.q }}" placeholder="Search">
+  <select name="epic">
+    <option value="">All epics</option>
+    {% for e in epics %}<option value="{{ e.id }}" {% if filters.epic == e.id %}selected{% endif %}>{{ e.title }}</option>{% endfor %}
+  </select>
+  <select name="priority">
+    <option value="">Any priority</option>
+    {% for p in ["high", "medium", "low"] %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Any status</option>
+    {% for s in ["no_tests", "waiting", "failed", "verified"] %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+  <a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">Clear</a>
+</form>
+
+<table>
+  <tr><th>Code</th><th>Title</th><th>Epic</th><th>Priority</th><th>Status</th></tr>
+  {% for r, st in rows %}
+    <tr><td>{{ r.code }}</td><td><a href="{{ url_for('requirements.requirement_detail', pid=project.id, rid=r.id) }}">{{ r.title }}</a></td><td>{{ r.epic.title }}</td><td>{{ r.priority }}</td><td>{{ st }}</td></tr>
+  {% else %}
+    <tr><td colspan="5">No requirements.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>New requirement</h2>
+{% if epics %}
+<form method="post" action="{{ url_for('requirements.create_requirement', pid=project.id) }}">
+  <p>
+    <select name="epic_id" required>{% for e in epics %}<option value="{{ e.id }}">{{ e.title }}</option>{% endfor %}</select>
+    <select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+  </p>
+  <p><input name="title" placeholder="Title, e.g. A member can log in" required size="60"></p>
+  <p><textarea name="description" placeholder="Description" rows="3" cols="60"></textarea></p>
+  <p><textarea name="acceptance_criteria" placeholder="Acceptance criteria (one per line)" rows="4" cols="60"></textarea></p>
+  <button>Add requirement</button>
+</form>
+{% else %}
+<p>Add an epic on the project page first. Every requirement belongs to an epic.</p>
+{% endif %}
+{% endblock %}

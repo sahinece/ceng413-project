@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('requirements.list_requirements', pid=project.id) }}">← Requirements</a></p>
+<h1>{{ req.code }} {{ req.title }}</h1>
+<p>Epic: <b>{{ req.epic.title }}</b> · Priority: <b>{{ req.priority }}</b> · Status: <b>{{ status }}</b></p>
+
+<h2>Description</h2>
+<p>{{ req.description or "No description." }}</p>
+
+<h2>Acceptance criteria</h2>
+{% if req.acceptance_criteria %}
+<ul>{% for line in req.acceptance_criteria.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul>
+{% else %}
+<p>None yet.</p>
+{% endif %}
+
+<h2>Linked test cases</h2>
+<table>
+  <tr><th>Code</th><th>Title</th><th>Status</th></tr>
+  {% for tc, st in tests %}
+    <tr><td>{{ tc.code }}</td><td>{{ tc.title }}</td><td>{{ st }}</td></tr>
+  {% else %}
+    <tr><td colspan="3">No test case covers this requirement yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Edit</h2>
+<form method="post" action="{{ url_for('requirements.edit_requirement', pid=project.id, rid=req.id) }}">
+  <p>
+    <select name="epic_id">{% for e in epics %}<option value="{{ e.id }}" {% if e.id == req.epic_id %}selected{% endif %}>{{ e.title }}</option>{% endfor %}</select>
+    <select name="priority">{% for p in ["high", "medium", "low"] %}<option value="{{ p }}" {% if p == req.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  </p>
+  <p><input name="title" value="{{ req.title }}" required size="60"></p>
+  <p><textarea name="description" rows="3" cols="60">{{ req.description }}</textarea></p>
+  <p><textarea name="acceptance_criteria" rows="4" cols="60">{{ req.acceptance_criteria }}</textarea></p>
+  <button>Save</button>
+</form>
+
+<form method="post" action="{{ url_for('requirements.delete_requirement', pid=project.id, rid=req.id) }}" onsubmit="return confirm('Delete {{ req.code }}?');">
+  <button>Delete requirement</button>
+</form>
+{% endblock %}
