@@ -4,7 +4,7 @@ AI tool: Claude (claude.ai), used by Ece Şahin and Irmak Büyükkaya.
 
 Rule we followed: AI-written code went through the same quality gate as our own code (ruff, pytest + coverage, bandit, detect-secrets, pip-audit, Docker rules). No secrets were pasted into the AI chat.
 
-## Ece Şahin
+## Ece Şahin-Nilsu Aygül 
 
 ### 1. Choosing the language and project plan (14 Dec 2026)
 - Checked: Compared it with the course rules and the team's skills.
@@ -49,7 +49,7 @@ Rule we followed: AI-written code went through the same quality gate as our own 
 - Checked: Read the image-scan log on VibeHub. 109 findings had no published fix and did not block, but 2 HIGH findings (passwd and login.defs, CVE-2026-150246) had a fix.
 - AI mistake: The Dockerfile already had `apt-get upgrade`, but the build reused the cached layer from the day before, so the new fix was not installed. Changing the command to `apt-get full-upgrade` forced a fresh run; the next scan passed and the release was deployed.
 
-## Irmak Büyükkaya
+## Irmak Büyükkaya-Ece Dedebal
 
 All on 14 Dec 2026.
 
