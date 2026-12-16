@@ -1,6 +1,7 @@
 from flask import Blueprint, redirect, render_template, request, url_for
 
-from models import Epic, Project, db
+from models import Epic, Project, Requirement, TestCase, TestRun, db
+from status import requirement_status
 
 bp = Blueprint("projects", __name__)
 
@@ -8,7 +9,16 @@ bp = Blueprint("projects", __name__)
 @bp.get("/")
 def home():
     projects = Project.query.order_by(Project.id).all()
-    return render_template("projects/list.html", projects=projects)
+    statuses = [requirement_status(r) for r in Requirement.query.all()]
+    stats = {
+        "projects": len(projects),
+        "requirements": len(statuses),
+        "tests": TestCase.query.count(),
+        "runs": TestRun.query.count(),
+        "verified": statuses.count("verified"),
+        "failed": statuses.count("failed"),
+    }
+    return render_template("projects/list.html", projects=projects, stats=stats)
 
 
 @bp.post("/projects")

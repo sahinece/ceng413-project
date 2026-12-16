@@ -2,12 +2,129 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Project Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Project Tracker{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #eef3f2; --card: #ffffff; --text: #17302c; --muted: #5f7471;
+      --line: #d6e1df; --side: #0f2e2a; --accent: #0d9488; --accent-dark: #0f766e;
+      --green: #15803d; --red: #be123c; --amber: #b45309; --gray: #64748b; --blue: #0369a1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1514; --card: #12201e; --text: #e2ecea; --muted: #8fa5a1;
+        --line: #23403b; --side: #07100f; --accent: #2dd4bf; --accent-dark: #14b8a6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; display: flex; min-height: 100vh;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55;
+    }
+    aside {
+      width: 230px; flex-shrink: 0; background: var(--side); color: #cfe3e0;
+      padding: 24px 18px; display: flex; flex-direction: column; gap: 6px;
+    }
+    aside .brand { font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    aside .sub { font-size: 0.8rem; color: #7fa39e; margin-bottom: 22px; }
+    aside a {
+      color: #cfe3e0; text-decoration: none; padding: 8px 12px; border-radius: 6px;
+      border-left: 3px solid transparent;
+    }
+    aside a:hover { background: rgba(255,255,255,0.06); border-left-color: var(--accent); color: #fff; }
+    .team {
+      margin-top: auto; padding: 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .team .title {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #7fa39e; margin-bottom: 10px;
+    }
+    .member { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.85rem; color: #e2ecea; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #062421; font-size: 0.7rem; font-weight: 800;
+    }
+    .team .course { margin-top: 10px; font-size: 0.72rem; color: #6b8b86; }
+    .page { flex: 1; padding: 32px 40px; min-width: 0; }
+    main { max-width: 1050px; }
+    h1 { margin-top: 0; font-weight: 800; letter-spacing: -0.02em; }
+    h2 {
+      margin-top: 36px; font-size: 1.1rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent-dark);
+    }
+    a { color: var(--accent-dark); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 20px 0 28px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+      padding: 16px 18px; border-top: 4px solid var(--accent);
+    }
+    .stat .num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .stat .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat.green { border-top-color: var(--green); }
+    .stat.red { border-top-color: var(--red); }
+    .stat.amber { border-top-color: var(--amber); }
+    .stat.blue { border-top-color: var(--blue); }
+    table {
+      width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0;
+      background: var(--card); border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+    }
+    th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    form {
+      margin: 14px 0; padding: 16px; background: var(--card);
+      border: 1px dashed var(--line); border-radius: 4px;
+    }
+    td form, th form { padding: 0; border: none; margin: 0; background: none; }
+    input, select, textarea {
+      font: inherit; padding: 8px 10px; margin: 4px 6px 4px 0;
+      border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); }
+    textarea { width: 100%; min-height: 80px; }
+    button {
+      font: inherit; padding: 8px 16px; margin: 4px 6px 4px 0; cursor: pointer;
+      background: transparent; color: var(--accent-dark);
+      border: 2px solid var(--accent); border-radius: 4px; font-weight: 700;
+    }
+    button:hover { background: var(--accent); color: #fff; }
+    .badge {
+      display: inline-block; padding: 1px 8px; border-radius: 4px;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--gray); border: 1.5px solid currentColor;
+    }
+    .badge.verified, .badge.passed, .badge.active { color: var(--green); }
+    .badge.failed { color: var(--red); }
+    .badge.waiting, .badge.in_progress { color: var(--amber); }
+    .badge.planned { color: var(--blue); }
+    @media (max-width: 700px) {
+      body { flex-direction: column; }
+      aside { width: 100%; }
+      .page { padding: 20px; }
+    }
+  </style>
 </head>
 <body>
-  <header><a href="/">Project Tracker</a></header>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  <aside>
+    <div class="brand">Project Tracker</div>
+    <div class="sub">Requirements · Sprints · Tests</div>
+    <a href="{{ url_for('projects.home') }}">Projects</a>
+    <div class="team">
+      <div class="title">Group 20</div>
+      <div class="member"><span class="avatar">EŞ</span>Ece Şahin</div>
+      <div class="member"><span class="avatar">IB</span>Irmak Büyükkaya</div>
+      <div class="member"><span class="avatar">NA</span>Nilsu Aygül</div>
+      <div class="member"><span class="avatar">ED</span>Ece Dedebal</div>
+      <div class="course">CENG413 · Software Quality</div>
+    </div>
+  </aside>
+  <div class="page">
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>
