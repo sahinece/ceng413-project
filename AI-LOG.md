@@ -41,6 +41,13 @@ Rule we followed: AI-written code went through the same quality gate as our own 
 ### 9. README and the team's demo study guide (15-16 Dec 2026)
 - Checked: Compared them with the real code and test results.
 - AI mistake: AI wrote the first drafts. We checked the numbers (39 tests, 91% coverage) against our own runs.
+### 10. New design: sidebar, team panel, stat cards, project cards, state badges (16 Dec 2026)
+- Checked: Looked at every page locally, ran `bash pipeline.sh` (QUALITY GATE: PASSED), then checked the live site after deploy.
+- AI mistake: The first card width (170px) was too wide, so the sixth stat card wrapped to a new line. We changed it to 140px.
+
+### 11. Image scan blocked the release again (16 Dec 2026)
+- Checked: Read the image-scan log on VibeHub. 109 findings had no published fix and did not block, but 2 HIGH findings (passwd and login.defs, CVE-2026-150246) had a fix.
+- AI mistake: The Dockerfile already had `apt-get upgrade`, but the build reused the cached layer from the day before, so the new fix was not installed. Changing the command to `apt-get full-upgrade` forced a fresh run; the next scan passed and the release was deployed.
 
 ## Irmak Büyükkaya
 
