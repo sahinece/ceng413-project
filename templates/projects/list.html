@@ -1,16 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Projects</h1>
-<ul>
+
+<div class="stats">
+  <div class="stat"><div class="num">{{ stats.projects }}</div><div class="label">Projects</div></div>
+  <div class="stat blue"><div class="num">{{ stats.requirements }}</div><div class="label">Requirements</div></div>
+  <div class="stat amber"><div class="num">{{ stats.tests }}</div><div class="label">Test cases</div></div>
+  <div class="stat"><div class="num">{{ stats.runs }}</div><div class="label">Test runs</div></div>
+  <div class="stat green"><div class="num">{{ stats.verified }}</div><div class="label">Verified</div></div>
+  <div class="stat red"><div class="num">{{ stats.failed }}</div><div class="label">Failed</div></div>
+</div>
+
+<h2>All projects</h2>
+<div class="stats">
   {% for p in projects %}
-    <li><a href="{{ url_for('projects.overview', pid=p.id) }}"><b>{{ p.name }}</b></a> — {{ p.description }}</li>
+    <a class="stat" href="{{ url_for('projects.overview', pid=p.id) }}" style="text-decoration: none; color: inherit;">
+      <div style="font-weight: 800; font-size: 1.1rem;">{{ p.name }}</div>
+      <div class="label" style="text-transform: none; letter-spacing: 0;">{{ p.description or "No description" }}</div>
+      {% if p.archived %}<span class="badge">archived</span>{% endif %}
+    </a>
   {% else %}
-    <li>No projects yet.</li>
+    <p>No projects yet. Create one below.</p>
   {% endfor %}
-</ul>
+</div>
 
 <h2>New project</h2>
-<form method="post" action="/projects">
+<form method="post" action="{{ url_for('projects.create_project') }}">
   <input name="name" placeholder="Project name" required>
   <input name="description" placeholder="Description">
   <button>Create</button>

@@ -9,7 +9,7 @@
     <tr>
       <td><a href="{{ url_for('sprints.sprint_board', pid=project.id, sid=s.id) }}"><b>{{ s.name }}</b></a><br>{{ s.goal }}</td>
       <td>{{ s.start_date }}{% if s.end_date %} → {{ s.end_date }}{% endif %}</td>
-      <td>{{ s.state }}</td>
+      <td><span class="badge {{ s.state }}">{{ s.state }}</span></td>
       <td>{{ done }} / {{ total }} verified</td>
     </tr>
   {% else %}
