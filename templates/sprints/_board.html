@@ -10,6 +10,12 @@
           <p>
             <a href="{{ url_for('requirements.requirement_detail', pid=project.id, rid=r.id) }}">{{ r.code }}</a> {{ r.title }}
           </p>
+          {% for tc in r.test_cases %}
+            <p style="font-size: 0.85rem; margin: 4px 0;">
+              <a href="{{ url_for('testcases.detail_testcase', pid=project.id, tid=tc.id) }}" target="_blank" rel="noopener">{{ tc.code }} {{ tc.title }}</a>
+              · <a href="/p/{{ project.id }}/tests/{{ tc.id }}/run" target="_blank" rel="noopener"><b>Run test ↗</b></a>
+            </p>
+          {% endfor %}
           <form method="post" action="{{ url_for('sprints.remove_requirement', pid=project.id, sid=sprint.id, rid=r.id) }}">
             <button>Remove</button>
           </form>
